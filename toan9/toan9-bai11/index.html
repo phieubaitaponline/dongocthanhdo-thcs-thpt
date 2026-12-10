@@ -534,6 +534,25 @@ header.topbar{background:rgba(255,255,255,.66); border-bottom:2px solid rgba(232
 .frac .sqrt{vertical-align:baseline;}
 /* === VA_RN 28/11/2026: căn bậc n === */
 .sqrt.nroot .ci{font-size:.58em;line-height:1;align-self:flex-start;margin-right:-.5em;position:relative;top:.05em;z-index:1;}
+/*T9-MOI*/
+/* ===== Toán 9 (04/12/2026): hệ phương trình, cung, dựng biểu đồ cột ===== */
+.frac>span{align-self:stretch;} /* gạch phân số dài bằng phần rộng hơn (tử hoặc mẫu) */
+.hpt{display:inline-flex; align-items:center; vertical-align:middle; margin:.1em .15em;}
+.hpt-ng{font-size:2.3em; line-height:1; font-weight:300; margin-right:.08em; transform:scaleX(.7); transform-origin:right center;}
+.hpt-ds{display:inline-flex; flex-direction:column; line-height:1.45; text-align:left;}
+.hpt-ds>span{white-space:nowrap;}
+.cung{position:relative; display:inline-block; padding-top:.3em; line-height:1.1; white-space:nowrap;}
+.cung::before{content:""; position:absolute; left:.02em; right:.02em; top:0; height:.34em;
+  background:no-repeat center/100% 100% url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'><path d='M3 27 Q50 -12 97 27' fill='none' stroke='%232B2D42' stroke-width='7'/></svg>");}
+.qhead .cung::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'><path d='M3 27 Q50 -12 97 27' fill='none' stroke='white' stroke-width='7'/></svg>");}
+.bc-wrap{display:flex; justify-content:center; margin:8px 0 10px; padding:6px; border:4px solid transparent; border-radius:16px; touch-action:none;}
+.bc-wrap.bad{border-color:var(--bad);} .bc-wrap.ok{border-color:var(--ok);}
+.bc-svg{width:100%; max-width:680px; height:auto; user-select:none;}
+.bc-btns{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:center; margin:4px 0;}
+.bc-b{display:inline-flex; gap:6px; align-items:center; background:#F7E6EC; border-radius:12px; padding:4px 8px;}
+.bc-b b{font-size:15px;}
+.bc-nam{cursor:ns-resize;}
+/*T9-MOI-HET*/
 /* === GỬI KHI NỘP 16/11/2026 === */
 .gui-tt{margin:16px auto 0;max-width:640px;padding:10px 16px;border-radius:12px;font-weight:700;text-align:center;line-height:1.45;background:#FFF6E0;color:#7A5200;border:1px solid #F3DFA8}
 .gui-tt:empty{display:none}
@@ -1402,6 +1421,94 @@ app.addEventListener('pointermove',e=>{ if(!drag)return; const svg=app.querySele
 window.addEventListener('pointerup',()=>{ if(drag){ drag=null; renderQuestion(); } });
 })();
 
+/*T9-MOI*/
+/* ================= DẠNG CÂU / KÍ HIỆU MỚI TOÁN 9 (04/12/2026) – chỉ THÊM vào engine TO5 bằng cách bọc hàm, không sửa hàm gốc =================
+   1. Kí hiệu: ⟦hpt:pt1|pt2⟧ = hệ hai phương trình (ngoặc nhọn, hai dòng) · ⟦cung:AB⟧ = cung AB (dấu ⌒ trên). Căn bậc ba dùng ⟦rn:3|x⟧ (đã có).
+   2. Dựng biểu đồ cột (bar-build) – chép phần 4 của dang_moi_t6.js (Toán 6): kéo đỉnh cột (hoặc bấm ▲ ▼) đến đúng số liệu; cột đơn và cột kép;
+      Toán 9 thêm: q.don_vi_doc / q.don_vi_ngang (nhãn trục), q.phan_tram (số trên trục đứng có dấu %), giá trị thập phân (buoc 0,5…). */
+(function(){
+const T9=['bar-build'];
+TYPE_LABEL['bar-build']='Dựng biểu đồ cột';
+const fmtSo=x=>{ const n=Number(x); let s=Math.abs(n); s=(Number.isInteger(s)?String(s).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(+s.toFixed(4)).replace('.',',')); return (n<0?'−':'')+s; };
+
+/* ---------- 1. kí hiệu ---------- */
+const _mH=mathHTML; mathHTML=function(h){ h=_mH(String(h)); let m, g=0; const re=/⟦(hpt|cung):([^⟦⟧]*)⟧/;
+  while((m=h.match(re))&&g++<50){ const b=m[2]; let r;
+    if(m[1]==='hpt') r=`<span class="hpt"><span class="hpt-ng" aria-hidden="true">{</span><span class="hpt-ds">${b.split('|').map(x=>`<span>${x}</span>`).join('')}</span></span>`;
+    else r=`<span class="cung">${b}</span>`;
+    h=h.slice(0,m.index)+r+h.slice(m.index+m[0].length); } return h; };
+const _mT=mathText; mathText=function(t){ let s=_mT(t), m, g=0; const re=/⟦(hpt|cung):([^⟦⟧]*)⟧/;
+  while((m=s.match(re))&&g++<50){ const r=m[1]==='hpt'?'{ '+m[2].split('|').join(' ; ')+' }':'cung '+m[2]; s=s.slice(0,m.index)+r+s.slice(m.index+m[0].length); } return s; };
+
+/* ---------- 2. biểu đồ cột: chấm, đáp án ---------- */
+const keyB=(s,k)=>s+'_'+k, gan=(a,b)=>a!=null&&Math.abs(a-b)<1e-9;
+const _initV=initV; initV=function(q){ if(q.type==='bar-build'){ const v={}; q.sua.forEach(([s,k])=>v[keyB(s,k)]=null); return v; } return _initV(q); };
+const _cell=cellResults; cellResults=function(q,v){ if(q.type==='bar-build') return q.sua.map(([s,k])=>gan(v[keyB(s,k)],q.series[s].gia_tri[k])); return _cell(q,v); };
+const _isC=isCorrect; isCorrect=function(q,v){ return T9.includes(q.type)?cellResults(q,v).every(Boolean):_isC(q,v); };
+const _miss=missing; missing=function(q,v){ if(q.type==='bar-build') return Object.values(v).every(x=>x!=null)?'':'Em hãy kéo đủ các cột cần dựng nhé.'; return _miss(q,v); };
+const donVi=q=>q.phan_tram?'%':'';
+const _ans=answerText; answerText=function(q){
+  if(q.type==='bar-build') return q.sua.map(([s,k])=>q.nhan[k].replace(/\n/g,' ')+(q.series.length>1?' ('+q.series[s].ten+')':'')+': '+fmtSo(q.series[s].gia_tri[k])+donVi(q)).join(' · ');
+  return _ans(q); };
+const _mw=markWrong; markWrong=function(q,s){
+  if(q.type==='bar-build'){ s.marks={}; const r=cellResults(q,s.v); q.sua.forEach(([a,k],j)=>{ if(!r[j]) s.marks['b'+a+'_'+k]=1; }); return; }
+  return _mw(q,s); };
+
+const BC={w:700,h:440,l:92,r:24,t:58,b:78};
+function bcSVG(q,v,st){ const W=BC.w,H=BC.h, x0=BC.l, x1=W-BC.r, y0=H-BC.b, y1=BC.t, tran=q.tran, y=val=>y0-(y0-y1)*val/tran;
+  const ns=q.series.length, n=q.nhan.length, o=(x1-x0)/n, bw=Math.min(64,o*(q.lien?0.98:0.62)/ns);
+  let g=`<svg class="bc-svg" viewBox="0 0 ${W} ${H}" ${st.id!=null?`data-bc="${st.id}"`:''} role="img" aria-label="${escA(q.tieu_de||'Biểu đồ cột')}">`;
+  for(let val=0;val<=tran+1e-9;val+=q.buoc){ g+=`<line x1="${x0}" y1="${y(val)}" x2="${x1}" y2="${y(val)}" stroke="#E6D6DC" stroke-width="1.5"/><text x="${x0-10}" y="${y(val)+6}" text-anchor="end" font-size="23" fill="#4A2233">${fmtSo(val)}${donVi(q)}</text>`; }
+  g+=`<line x1="${x0}" y1="${y1-14}" x2="${x0}" y2="${y0}" stroke="#4A2233" stroke-width="3"/><line x1="${x0}" y1="${y0}" x2="${x1+10}" y2="${y0}" stroke="#4A2233" stroke-width="3"/>`;
+  if(q.don_vi_doc) g+=`<text x="${x0-8}" y="${y1-26}" text-anchor="middle" font-size="20" font-weight="700" fill="#4A2233">${esc(q.don_vi_doc)}</text>`;
+  if(q.don_vi_ngang) g+=`<text x="${x1+8}" y="${y0+62}" text-anchor="end" font-size="16" font-weight="700" fill="#4A2233">${esc(q.don_vi_ngang)}</text>`;
+  const sua=new Set(q.sua.map(([s,k])=>keyB(s,k)));
+  q.nhan.forEach((t,k)=>{ const cx=x0+o*(k+0.5);
+    t.split('\n').forEach((dong,j)=>g+=`<text x="${cx}" y="${y0+28+j*22}" text-anchor="middle" font-size="21" font-weight="700" fill="#4A2233">${esc(dong)}</text>`);
+    q.series.forEach((se,s)=>{ const bx=cx-ns*bw/2+s*bw, key=keyB(s,k);
+      if(sua.has(key)){ const val=v[key], ok=st.okAll?true:st.fin?gan(val,se.gia_tri[k]):null, bad=st.marks['b'+s+'_'+k];
+        if(val!=null&&val>0) g+=`<rect x="${bx}" y="${y(val)}" width="${bw}" height="${y0-y(val)}" fill="${se.mau}" fill-opacity=".85" stroke="${ok===true?'#22B573':ok===false||bad?'#FF5A6E':'#2B2D42'}" stroke-width="3"/>`;
+        else g+=`<rect x="${bx}" y="${y0-6}" width="${bw}" height="6" fill="${se.mau}" fill-opacity=".5"/>`;
+        if(st.fin&&ok===false) g+=`<rect x="${bx}" y="${y(se.gia_tri[k])}" width="${bw}" height="${y0-y(se.gia_tri[k])}" fill="none" stroke="#22B573" stroke-width="3" stroke-dasharray="8 6"/>`;
+        if(st.id!=null){ const yy=y(val||0); g+=`<rect class="bc-nam" data-key="${key}" x="${bx-6}" y="${yy-16}" width="${bw+12}" height="32" rx="8" fill="#2E6BD6" fill-opacity=".28" stroke="#2E6BD6" stroke-width="2"/><text x="${bx+bw/2}" y="${yy+6}" text-anchor="middle" font-size="16" fill="#1D4FA8" pointer-events="none">⇕</text>`; }
+      } else if(se.gia_tri[k]>0) g+=`<rect x="${bx}" y="${y(se.gia_tri[k])}" width="${bw}" height="${y0-y(se.gia_tri[k])}" fill="${se.mau}" stroke="#2B2D42" stroke-width="1.5"/>`;
+      if(q.ghi_so&&!sua.has(key)) g+=`<text x="${bx+bw/2}" y="${y(se.gia_tri[k])-7}" text-anchor="middle" font-size="20" font-weight="700" fill="#2B2D42">${fmtSo(se.gia_tri[k])}${donVi(q)}</text>`; }); });
+  if(q.tieu_de) g+=`<text x="${W/2}" y="26" text-anchor="middle" font-size="24" font-weight="700" fill="#7A1F3D">${esc(q.tieu_de)}</text>`;
+  if(ns>1) q.series.forEach((se,s)=>{ const lx=x1-190, ly=y1+4+s*26; g+=`<rect x="${lx}" y="${ly-13}" width="20" height="16" fill="${se.mau}" stroke="#2B2D42"/><text x="${lx+26}" y="${ly+2}" font-size="17" fill="#4A2233">${esc(se.ten)}</text>`; });
+  return g+`</svg>`; }
+function bcHTML(i){ const q=QUIZ_DATA[i], s=S[i], v=s.v, lk=locked(i), fin=s.status==='fail', okAll=s.status==='ok1'||s.status==='ok2';
+  let h=`<div class="bc-wrap${okAll?' ok':fin?' bad':''}">${bcSVG(q,v,{id:lk?null:i,fin,okAll,marks:s.marks})}</div>`;
+  if(!lk) h+=`<div class="bc-btns">`+q.sua.map(([se,k])=>`<span class="bc-b"><b>${esc(q.nhan[k].replace(/\n/g,' '))}${q.series.length>1?' – '+esc(q.series[se].ten):''}</b><button class="btn ck-b" data-act="bc" data-key="${keyB(se,k)}" data-s="-1" aria-label="Hạ cột">▼</button><button class="btn ck-b" data-act="bc" data-key="${keyB(se,k)}" data-s="1" aria-label="Nâng cột">▲</button></span>`).join('')+`</div>
+    <p class="note">Kéo ô xanh ⇕ ở đỉnh cột lên hoặc xuống (hoặc bấm ▲ ▼) cho đến đúng số liệu, mỗi nấc là ${fmtSo(q.buoc_keo||q.buoc)}${donVi(q)}.</p>`;
+  if(fin) h+=`<p class="note">Khung nét đứt màu xanh lá là chiều cao đúng của cột.</p>`;
+  return h; }
+
+const _body=body; body=function(i){ const q=QUIZ_DATA[i]; if(!T9.includes(q.type)) return _body(i);
+  let h=q.assets.images.length?`<div class="imgrow">`+q.assets.images.map(f=>media(f,'scene'+(WIDE.includes(f)?' wide':''),ALT[f]||'Hình minh hoạ')).join('')+`</div>`:'';
+  if(q.tu_lieu||q.bang) h=extraT9(q)+h;
+  return h+bcHTML(i); };
+function extraT9(q){ let h='';   /* bản sao extraHTML (hàm đó nằm trong khối riêng của engine, không gọi được từ đây) */
+  if(q.tu_lieu) h+=`<div class="tl-box">${q.tu_lieu_ten?`<b>${esc(q.tu_lieu_ten)}</b>`:''}${esc(q.tu_lieu)}</div>`;
+  if(q.bang){const b=q.bang; h+=`<div class="sl-wrap"><table class="sl">${b.tieu_de?`<caption>${esc(b.tieu_de)}</caption>`:''}<tr>${b.cot.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`+
+    b.dong.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+`</table></div>`;}
+  return h; }
+
+const kep=(x,a,b)=>Math.max(a,Math.min(b,x)), lam=x=>Math.round(x*1e6)/1e6;
+app.addEventListener('click',e=>{
+  if(phase!=='quiz'||view!==cur||locked(cur))return; const a=e.target.closest('[data-act="bc"]'); if(!a)return;
+  const q=QUIZ_DATA[cur], s=S[cur], v=s.v; if(q.type!=='bar-build')return;
+  change(); const k=a.dataset.key, st=q.buoc_keo||q.buoc; v[k]=lam(kep((v[k]||0)+(+a.dataset.s)*st,0,q.tran)); delete s.marks['b'+k]; renderQuestion(); });
+let kd=null;
+function toaDo(svg,ev,W,H){ const r=svg.getBoundingClientRect(); return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H]; }
+app.addEventListener('pointerdown',e=>{ if(phase!=='quiz'||locked(cur))return; const bc=e.target.closest&&e.target.closest('.bc-nam');
+  if(bc){ kd={key:bc.dataset.key}; e.preventDefault(); } });
+app.addEventListener('pointermove',e=>{ if(!kd)return; e.preventDefault(); const q=QUIZ_DATA[cur], v=S[cur].v;
+  const svg=app.querySelector('svg[data-bc="'+cur+'"]'); if(!svg)return; const [,yy]=toaDo(svg,e,BC.w,BC.h), y0=BC.h-BC.b, y1=BC.t, st=q.buoc_keo||q.buoc;
+  const val=lam(kep(Math.round(((y0-yy)/(y0-y1)*q.tran)/st)*st,0,q.tran)); if(v[kd.key]!==val){ v[kd.key]=val; change(); svg.parentElement.innerHTML=bcSVG(q,v,{id:cur,fin:false,okAll:false,marks:S[cur].marks}); } },{passive:false});
+window.addEventListener('pointerup',()=>{ if(kd){ kd=null; renderQuestion(); } });
+app.addEventListener('selectstart',e=>{ if(kd||(e.target.closest&&e.target.closest('.bc-wrap'))) e.preventDefault(); });
+})();
+/*T9-MOI-HET*/
 /* ================= BÁO CÁO KẾT QUẢ: Google Sheet của giáo viên + tải file Excel ================= */
 /* GIÁO VIÊN CHỈ CẦN SỬA 1 DÒNG: dán đường link Web App (Apps Script) vào giữa hai dấu nháy.
    Để trống '' thì bài không gửi đi đâu, học sinh vẫn tải được file Excel để nộp. */
@@ -1653,4 +1760,4 @@ app.addEventListener('keydown',e=>{ const a=e.target.closest&&e.target.closest('
   const g=REPORT.guardStart; REPORT.guardStart=function(go){ if(daNop()){ if(!confirm('Em làm lại bài này nhé? Điểm cao nhất của em vẫn được giữ trong danh sách bài.')) return;
       try{ localStorage.removeItem(khoa()); }catch(e){} } return g.apply(this,arguments); };
   const rf=document.querySelector('.rp-form'); if(rf&&!document.querySelector('.ptbo-ai')) rf.insertAdjacentHTML('beforebegin',ai()+lai()); nut(); })();
-</script></body></html>
+</script><script>/* TOÀN MÀN HÌNH KHI BẮT ĐẦU 03/12/2026 */(function(){var ID={startBtn:1,batdau:1,lai:1};document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(!b||!ID[b.id])return;if(document.fullscreenElement||document.webkitFullscreenElement)return;var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){});}catch(x){}},true);})();</script></body></html>

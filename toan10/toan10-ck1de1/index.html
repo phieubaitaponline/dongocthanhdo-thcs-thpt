@@ -95,7 +95,8 @@ main{max-width:1330px; margin:16px auto; padding:0 20px; display:flex; gap:18px;
 
 .stem{font-size:var(--fs); font-weight:700; text-align:center; line-height:1.55; margin:0 0 18px; white-space:pre-line;}
 .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 .12em; font-size:.92em;}
-.frac>span{display:block; padding:0 .2em; text-align:center;} .frac>.fd{border-top:2px solid currentColor;}
+.frac>span{display:block; padding:0 .2em; text-align:center;}
+.frac>span{align-self:stretch;} /* 07/12/2026: gạch phân số dài bằng phần rộng hơn (tử hoặc mẫu) – như Toán 9 */ .frac>.fd{border-top:2px solid currentColor;}
 .sqrt{white-space:nowrap;} .sqrt .rad{border-top:2px solid currentColor; padding:0 .12em; margin-left:1px;}
 sup,sub{font-size:.7em; line-height:0;}
 .frac .numin{width:96px; margin:4px 0; padding:4px 6px; font-size:1.25rem;}
@@ -1853,4 +1854,4 @@ if(DONG_HO&&phase==='intro'&&typeof renderIntro==='function'&&app.querySelector(
   const g=REPORT.guardStart; REPORT.guardStart=function(go){ if(daNop()){ if(!confirm('Em làm lại bài này nhé? Điểm cao nhất của em vẫn được giữ trong danh sách bài.')) return;
       try{ localStorage.removeItem(khoa()); }catch(e){} } return g.apply(this,arguments); };
   const rf=document.querySelector('.rp-form'); if(rf&&!document.querySelector('.ptbo-ai')) rf.insertAdjacentHTML('beforebegin',ai()+lai()); nut(); })();
-</script></body></html>
+</script><script>/* TOÀN MÀN HÌNH KHI BẮT ĐẦU 03/12/2026 */(function(){var ID={startBtn:1,batdau:1,lai:1};document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(!b||!ID[b.id])return;if(document.fullscreenElement||document.webkitFullscreenElement)return;var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){});}catch(x){}},true);})();</script></body></html>
