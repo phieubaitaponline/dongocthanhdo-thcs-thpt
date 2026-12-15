@@ -545,7 +545,21 @@ header.topbar{background:rgba(255,255,255,.66); border-bottom:2px solid rgba(240
   background:#fff; border:2px dashed var(--line); border-radius:16px; padding:10px 14px;} .ptbo-ai b{color:var(--acc1,#7C5CFC);}
 @media (max-width:1180px){ .hdr-act{position:static; transform:none; flex-direction:row; justify-content:center; flex-wrap:wrap; margin:0 auto 8px;} }
 @media (max-width:700px){ .ve-ds{font-size:.92rem; padding:6px 14px;} .noibo{font-size:.72rem;} }
-</style></head>
+</style><style id="tk-hep">
+/* 15/12/2026: bảng tích (tick-grid) vừa màn hình hẹp – tiêu đề cột xuống dòng, bảng cuộn ngang nếu vẫn rộng */
+table.tf.tk{display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+table.tf.tk>tbody{display:table; width:100%; border-collapse:separate; border-spacing:0 10px;}
+table.tf.tk th{white-space:normal; overflow-wrap:break-word; word-break:normal; font-size:clamp(1rem,3.4vw,1.6rem); line-height:1.15; vertical-align:bottom; padding:0 6px;}
+@media (max-width:600px){
+  table.tf.tk>tbody{border-spacing:0 6px;}
+  table.tf.tk{font-size:1rem;}
+  table.tf.tk th{padding:0 3px;}
+  table.tf.tk td:first-child{padding:8px 6px 8px 10px; min-width:5em; overflow-wrap:normal; word-break:normal;}
+  table.tf.tk td.c{min-width:0; padding:6px 3px;}
+  table.tf.tk .tfb{width:38px; height:38px; font-size:1.2rem;}
+}
+</style>
+</head>
 <script>/* === CỔNG PHIẾU BÀI TẬP ONLINE 24/11/2026 === */
 (function(){ var hs=null; try{ hs=JSON.parse(localStorage.getItem('ptbo_hs')||'null'); }catch(e){}
   if(!hs||!hs.ok){ location.replace('../../../dongocthanhdo/'); return; }
